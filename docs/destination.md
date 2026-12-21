@@ -27,8 +27,14 @@ When a later batch carries a field the table does not have, the destination runs
 Columns are never dropped or retyped automatically: a value that does not fit an existing column
 is rejected, which keeps a source-side type change from silently corrupting the table.
 
-PostgreSQL DDL is transactional, so a `CREATE TABLE` or `ALTER TABLE` rolls back together with
-the batch if anything later in the batch fails.
+DDL runs on a separate autocommit connection, outside the batch transaction. `IF NOT EXISTS` is
+not safe under concurrency in PostgreSQL. When two pipelines create the same schema at the same
+moment, one of them fails on the catalog's unique index (`pg_namespace_nspname_index`): the CI
+smoke test, which starts the three demo pipelines together, hit exactly that. Every DDL statement
+here is additive and idempotent. A session that loses the race (SQLSTATE `23505`, `42P06`,
+`42P07` or `42701`) reads the catalog again in a new transaction, sees the winner's work and
+carries on, with up to 5 attempts. Committing DDL on its own is safe for the same reason: an empty
+table or an extra nullable column left behind by a failed batch changes nothing for readers.
 
 Field names are normalized into column names: lowercase, characters outside `[a-z0-9_]` become
 `_`, a leading digit gets a `_` prefix, and names are cut at 63 characters (`First Name` becomes
