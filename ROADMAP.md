@@ -4,7 +4,7 @@ The MVP is built as ten self-contained modules. Each one lands on `main` through
 with code, tests and documentation, and only after CI is green.
 
 - [x] 1. Scaffold: Spring Boot 3 + Java 21, Maven Wrapper, CI (`./mvnw -B verify`), Dependabot
-- [ ] 2. Pipeline domain: YAML/JSON definitions, Bean Validation, PostgreSQL + Flyway, REST API
+- [x] 2. Pipeline domain: YAML/JSON definitions, Bean Validation, PostgreSQL + Flyway, REST API
 - [ ] 3. Source connector API and REST/JSON source (pagination, retries, 429/Retry-After, timeouts)
 - [ ] 4. CSV source (type inference, invalid rows diverted) and PostgreSQL source (JDBC, batched cursor reads)
 - [ ] 5. Declarative transforms: rename, drop, cast, defaults, filters, derived fields

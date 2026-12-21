@@ -1,6 +1,16 @@
 spring:
   application:
     name: datasync-engine
+  datasource:
+    url: ${DATASYNC_DB_URL:jdbc:postgresql://localhost:5432/datasync}
+    username: ${DATASYNC_DB_USER:datasync}
+    password: ${DATASYNC_DB_PASSWORD:}
+  flyway:
+    schemas: datasync
+    create-schemas: true
+  mvc:
+    problemdetails:
+      enabled: true
 
 management:
   endpoints:

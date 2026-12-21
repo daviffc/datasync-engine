@@ -29,6 +29,19 @@ jobs:
           set -o pipefail
           ./mvnw -B -ntp verify 2>&1 | tee build.log
 
+      - name: Summarize tests
+        if: always()
+        shell: bash
+        run: |
+          if [ -f build.log ]; then
+            summary=$(grep -E '^\[(INFO|WARNING|ERROR)\] Tests run:' build.log | tail -n 1 | sed -E 's/^\[[A-Z]+\] //')
+            if [ -n "$summary" ]; then
+              echo "::notice title=Test summary::${summary}"
+              echo "### Test summary" >> "$GITHUB_STEP_SUMMARY"
+              echo "${summary}" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
       - name: Report build errors
         if: failure()
         shell: bash
