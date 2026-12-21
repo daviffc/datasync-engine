@@ -43,6 +43,13 @@ its dead letters and the new watermark in one transaction, so a crash never leav
 ahead of the data. Runs resume from the last committed batch, and upserts make re-reads harmless.
 See [docs/incremental-sync.md](docs/incremental-sync.md).
 
+## Runs and scheduling
+
+Runs are triggered by `POST /api/pipelines/{name}/runs` or by a cron schedule, and recorded with
+status, row counters, duration and error. A partial unique index guarantees one active run per
+pipeline. Micrometer metrics are exposed through Actuator, including Prometheus. See
+[docs/runs-and-scheduling.md](docs/runs-and-scheduling.md).
+
 ## Build
 
 Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).
