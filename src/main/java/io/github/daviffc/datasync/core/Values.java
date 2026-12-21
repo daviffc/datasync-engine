@@ -132,6 +132,49 @@ public final class Values {
         }
     }
 
+    /**
+     * Compares two non-null values by meaning rather than by Java type: numbers numerically,
+     * dates and timestamps chronologically (text is parsed when the other side is temporal), and
+     * two texts that both look like numbers or timestamps as numbers or timestamps.
+     *
+     * @throws ValueConversionException when the values cannot be brought to a common type
+     */
+    public static int compare(Object left, Object right) {
+        FieldType target = comparisonType(typeOf(left), typeOf(right), left, right);
+        Object l = convert(left, target);
+        Object r = convert(right, target);
+        return switch (target) {
+            case DECIMAL -> ((BigDecimal) l).compareTo((BigDecimal) r);
+            case TIMESTAMP -> ((OffsetDateTime) l).toInstant().compareTo(((OffsetDateTime) r).toInstant());
+            case DATE -> ((LocalDate) l).compareTo((LocalDate) r);
+            case BOOLEAN -> Boolean.compare((Boolean) l, (Boolean) r);
+            default -> toText(l).compareTo(toText(r));
+        };
+    }
+
+    private static FieldType comparisonType(FieldType left, FieldType right, Object l, Object r) {
+        if (left == FieldType.TEXT && right == FieldType.TEXT) {
+            FieldType inferred = widen(inferFromText((String) l), inferFromText((String) r));
+            if (inferred != null && (isNumeric(inferred) || inferred == FieldType.DATE || inferred == FieldType.TIMESTAMP)) {
+                return isNumeric(inferred) ? FieldType.DECIMAL : inferred;
+            }
+            return FieldType.TEXT;
+        }
+        if (isNumeric(left) || isNumeric(right)) {
+            return FieldType.DECIMAL;
+        }
+        if (left == FieldType.TIMESTAMP || right == FieldType.TIMESTAMP) {
+            return FieldType.TIMESTAMP;
+        }
+        if (left == FieldType.DATE || right == FieldType.DATE) {
+            return FieldType.DATE;
+        }
+        if (left == FieldType.BOOLEAN || right == FieldType.BOOLEAN) {
+            return FieldType.BOOLEAN;
+        }
+        return FieldType.TEXT;
+    }
+
     /** Text form used for watermarks and template rendering. */
     public static String toText(Object value) {
         return switch (value) {
