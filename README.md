@@ -7,9 +7,16 @@ Pipelines read from a source (REST API, CSV, PostgreSQL), apply declarative tran
 load into PostgreSQL with idempotent upserts, keeping a watermark so each run only moves
 what changed.
 
+## Pipelines
+
+Pipelines are declared in YAML or JSON and managed through a REST API
+(`POST/GET /api/pipelines`). See [docs/pipeline-definition.md](docs/pipeline-definition.md)
+for the full format.
+
 ## Build
 
-Requirements: JDK 21. Maven is provided by the wrapper.
+Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).
+Maven is provided by the wrapper.
 
 ```bash
 ./mvnw -B verify
