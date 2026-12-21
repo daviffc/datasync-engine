@@ -4,6 +4,8 @@ import io.github.daviffc.datasync.pipeline.definition.CsvSourceSpec;
 import io.github.daviffc.datasync.pipeline.definition.PostgresSourceSpec;
 import io.github.daviffc.datasync.pipeline.definition.RestSourceSpec;
 import io.github.daviffc.datasync.pipeline.definition.SourceSpec;
+import io.github.daviffc.datasync.source.csv.CsvSource;
+import io.github.daviffc.datasync.source.postgres.PostgresSource;
 import io.github.daviffc.datasync.source.rest.RestSource;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -26,8 +28,8 @@ public class SourceFactory {
         return switch (spec) {
             case RestSourceSpec rest ->
                     new RestSource(rest, Sleeper.SYSTEM, Clock.systemUTC(), environment::resolveRequiredPlaceholders);
-            case CsvSourceSpec csv -> throw new UnsupportedOperationException("CSV source is not available yet");
-            case PostgresSourceSpec postgres -> throw new UnsupportedOperationException("PostgreSQL source is not available yet");
+            case CsvSourceSpec csv -> new CsvSource(csv);
+            case PostgresSourceSpec postgres -> new PostgresSource(postgres, environment::getProperty);
         };
     }
 }

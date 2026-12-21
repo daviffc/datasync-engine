@@ -38,3 +38,44 @@ public interface Source {
 The retry policy is covered by WireMock tests (`RestSourceTest`): exponential delays, both
 `Retry-After` formats, giving up after the last attempt, no retry on 404, request timeouts and
 every pagination style.
+
+## CSV
+
+`CsvSource` uses Apache Commons CSV and reads the file twice, both times streaming:
+
+1. **Type inference** over the first `inferenceSampleSize` well-formed rows (default 1 000). Each
+   column gets the smallest type that holds every sampled value: `LONG`, `DECIMAL`, `BOOLEAN`
+   (`true`/`false`), `DATE` (`yyyy-MM-dd`), `TIMESTAMP` (ISO-8601, with or without offset; without
+   an offset it is read as UTC) or `TEXT`. Numbers with leading zeros (`01234`) stay `TEXT` so zip
+   codes and document numbers keep their zeros. Mixed columns widen (`LONG` + `DECIMAL` = `DECIMAL`,
+   anything incompatible = `TEXT`).
+2. **Conversion**, emitting a batch every `batchSize` rows (default 500). Empty fields become `null`.
+
+Invalid rows are diverted to the dead-letter table with the row number and raw values instead of
+failing the run:
+
+| Problem | Reason recorded |
+|---------|-----------------|
+| Wrong number of fields | `row 4: row has 1 fields but the header has 2` |
+| Value that does not fit the inferred type | `row 3: column 'amount': cannot convert 'abc' to LONG` |
+
+Quoted fields, embedded delimiters and line breaks follow RFC 4180. The delimiter is configurable.
+A CSV source is not ordered by cursor, so incremental runs commit the watermark at the end.
+
+## PostgreSQL
+
+`PostgresSource` connects with plain JDBC (`DriverManager`) using `jdbcUrl`, `username` and the
+password found in the environment variable named by `passwordRef`.
+
+- **Batched reads with a server-side cursor**: the query runs in a read-only transaction with
+  autocommit off and `fetchSize = batchSize`, so the driver fetches `batchSize` rows per round
+  trip instead of loading the table into memory.
+- **Incremental reads**: `select * from "schema"."table" where "cursor" >= cast(? as <type>)
+  order by "cursor"`. The column type comes from `pg_attribute` (`format_type`), so the watermark,
+  stored as text, compares as a timestamp, number or date. Rows arrive in cursor order, which lets
+  the engine commit the watermark after every batch.
+- **Types**: `timestamptz` becomes `OffsetDateTime`, `timestamp` `LocalDateTime`, `date`
+  `LocalDate`, `numeric` `BigDecimal`, integer types `Long`, `json`/`jsonb` maps and lists, and
+  anything else (uuid, arrays, enums) its text form.
+- **Safety**: schema, table and cursor are validated as plain identifiers and always quoted; the
+  watermark is a bind parameter.

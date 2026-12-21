@@ -1,10 +1,8 @@
 package io.github.daviffc.datasync.source.rest;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import io.github.daviffc.datasync.core.JsonValues;
 import io.github.daviffc.datasync.core.RejectedRecord;
 import io.github.daviffc.datasync.pipeline.definition.PaginationSpec;
 import io.github.daviffc.datasync.pipeline.definition.RestSourceSpec;
@@ -53,9 +51,6 @@ public class RestSource implements Source {
 
     private static final Logger log = LoggerFactory.getLogger(RestSource.class);
     private static final Set<Integer> RETRYABLE_STATUS = Set.of(408, 429, 500, 502, 503, 504);
-    private static final ObjectMapper MAPPER = JsonMapper.builder()
-            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-            .build();
 
     private final RestSourceSpec spec;
     private final Sleeper sleeper;
@@ -157,7 +152,7 @@ public class RestSource implements Source {
         String body = getWithRetry(client, headers, uri);
         JsonNode root;
         try {
-            root = MAPPER.readTree(body);
+            root = JsonValues.MAPPER.readTree(body);
         } catch (JsonProcessingException e) {
             throw new SourceException("GET " + uri + " returned a body that is not valid JSON", e);
         }

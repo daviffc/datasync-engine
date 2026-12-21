@@ -15,9 +15,13 @@ for the full format.
 
 ## Sources
 
-Connectors implement a single `Source` interface and stream records in batches. The REST/JSON
-connector supports page, offset and cursor pagination, exponential backoff, `Retry-After` and
-timeouts. See [docs/sources.md](docs/sources.md).
+Connectors implement a single `Source` interface and stream records in batches:
+
+- **REST/JSON**: page, offset and cursor pagination, exponential backoff, `Retry-After` and timeouts.
+- **CSV**: column type inference, invalid rows diverted to a dead-letter table.
+- **PostgreSQL**: JDBC with a server-side cursor, incremental reads ordered by the cursor column.
+
+See [docs/sources.md](docs/sources.md).
 
 ## Build
 
