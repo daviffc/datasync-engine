@@ -36,6 +36,13 @@ are loaded with batched `INSERT ... ON CONFLICT` upserts. Rows the database refu
 with savepoints and stored in a dead-letter table with the reason. See
 [docs/destination.md](docs/destination.md).
 
+## Incremental sync
+
+Each pipeline keeps a watermark (the highest cursor value loaded). Every batch commits its rows,
+its dead letters and the new watermark in one transaction, so a crash never leaves the watermark
+ahead of the data. Runs resume from the last committed batch, and upserts make re-reads harmless.
+See [docs/incremental-sync.md](docs/incremental-sync.md).
+
 ## Build
 
 Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).
