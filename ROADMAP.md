@@ -1,7 +1,7 @@
 # Roadmap
 
-The MVP is built as ten self-contained modules. Each one lands on `main` through its own branch
-with code, tests and documentation, and only after CI is green.
+The MVP was built as ten self-contained modules. Each one landed on `main` through its own branch
+with code, tests and documentation, and only after CI was green.
 
 - [x] 1. Scaffold: Spring Boot 3 + Java 21, Maven Wrapper, CI (`./mvnw -B verify`), Dependabot
 - [x] 2. Pipeline domain: YAML/JSON definitions, Bean Validation, PostgreSQL + Flyway, REST API
@@ -12,4 +12,12 @@ with code, tests and documentation, and only after CI is green.
 - [x] 7. Incremental sync: watermark committed with the data, resume after failure, idempotency
 - [x] 8. Runs and scheduling: run history, manual and cron triggers, single active run, metrics
 - [x] 9. Packaging: multi-stage Dockerfile, docker-compose demo with fictitious data, one-command quickstart
-- [ ] 10. Final README, architecture diagram and technical decisions
+- [x] 10. Final README, architecture diagram and technical decisions
+
+## After the MVP
+
+- [ ] Propagate deletes (soft-delete flag or periodic reconciliation by primary key)
+- [ ] Cluster-safe scheduling and run recovery (leader election or `SKIP LOCKED` job claiming)
+- [ ] More destinations (S3/Parquet, a warehouse)
+- [ ] API authentication
+
