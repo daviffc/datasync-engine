@@ -16,8 +16,16 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       probes:
         enabled: true
+  metrics:
+    tags:
+      application: datasync-engine
+
+datasync:
+  runs:
+    max-concurrent: 4
+    queue-capacity: 100
