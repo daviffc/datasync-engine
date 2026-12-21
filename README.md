@@ -29,6 +29,13 @@ Rename, drop, cast, default values, filters and template-derived fields, declare
 and applied in order. Records a rule cannot process are rejected with a reason instead of failing
 the run. See [docs/transforms.md](docs/transforms.md).
 
+## Destination
+
+PostgreSQL tables are created from the inferred schema, gain columns when new fields appear, and
+are loaded with batched `INSERT ... ON CONFLICT` upserts. Rows the database refuses are isolated
+with savepoints and stored in a dead-letter table with the reason. See
+[docs/destination.md](docs/destination.md).
+
 ## Build
 
 Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).
