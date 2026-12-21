@@ -99,7 +99,7 @@ authentication.
 [Pipeline definition](docs/pipeline-definition.md) · [Sources](docs/sources.md) ·
 [Transforms](docs/transforms.md) · [Destination](docs/destination.md) ·
 [Incremental sync](docs/incremental-sync.md) · [Runs, scheduling and metrics](docs/runs-and-scheduling.md) ·
-[Decisions](docs/decisions.md) · [Roadmap](ROADMAP.md)
+[Decisions](docs/decisions.md) · [System design (pt-BR)](docs/SYSTEM-DESIGN.pt-BR.md) · [Roadmap](ROADMAP.md)
 
 ## License
 
