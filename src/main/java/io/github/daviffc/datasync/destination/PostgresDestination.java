@@ -39,13 +39,15 @@ import java.util.stream.Collectors;
  *       violation) without failing the batch: a failed JDBC batch is rolled back to a savepoint
  *       and retried row by row to isolate the bad rows.</li>
  * </ul>
- * Must run inside a transaction owned by the caller, so the rows commit together with the
- * pipeline's watermark.
+ * Rows must be loaded inside a transaction owned by the caller, so they commit together with the
+ * pipeline's watermark. Table creation and new columns are committed separately (see {@link #ensureTable}).
  */
 @Component
 public class PostgresDestination {
 
     private static final Logger log = LoggerFactory.getLogger(PostgresDestination.class);
+
+    private static final int MAX_DDL_ATTEMPTS = 5;
 
     private final DataSource dataSource;
 
@@ -89,7 +91,7 @@ public class PostgresDestination {
             return new LoadResult(0, rejected);
         }
 
-        Map<String, FieldType> columns = ensureTable(connection, spec, primaryKey, inferTypes(rows));
+        Map<String, FieldType> columns = ensureTable(spec, primaryKey, inferTypes(rows));
 
         Map<List<String>, Row> byKey = new LinkedHashMap<>();
         for (Row row : rows) {
@@ -151,12 +153,40 @@ public class PostgresDestination {
 
     /**
      * Creates the table or adds missing columns, then returns the logical type of every column.
+     * <p>
+     * DDL runs on its own autocommit connection, outside the batch transaction. In PostgreSQL,
+     * {@code IF NOT EXISTS} is not safe against concurrent sessions: two pipelines creating the same
+     * schema at the same moment make one of them fail on the catalog's unique index. Every DDL
+     * statement here is idempotent and additive, so a session that loses the race reads the catalog
+     * again (a new transaction, so it sees the winner's commit) and carries on. Committing the DDL
+     * independently is safe for the same reason: an empty table or an extra nullable column left
+     * behind by a failed batch changes nothing for readers.
      */
-    private Map<String, FieldType> ensureTable(Connection connection, PostgresDestinationSpec spec, List<String> primaryKey,
+    private Map<String, FieldType> ensureTable(PostgresDestinationSpec spec, List<String> primaryKey,
                                                Map<String, FieldType> inferred) throws SQLException {
-        Map<String, FieldType> existing = existingColumns(connection, spec);
+        try (Connection ddl = dataSource.getConnection()) {
+            ddl.setAutoCommit(true);
+            for (int attempt = 1; ; attempt++) {
+                try {
+                    return ensureTableOnce(ddl, spec, primaryKey, inferred);
+                } catch (SQLException e) {
+                    if (!isConcurrentDdl(e) || attempt >= MAX_DDL_ATTEMPTS) {
+                        throw e;
+                    }
+                    log.debug("Concurrent DDL on {}.{} ({}); re-reading the catalog", spec.schema(), spec.table(), e.getSQLState());
+                }
+            }
+        }
+    }
+
+    private Map<String, FieldType> ensureTableOnce(Connection ddl, PostgresDestinationSpec spec, List<String> primaryKey,
+                                                   Map<String, FieldType> inferred) throws SQLException {
+        Map<String, FieldType> existing = existingColumns(ddl, spec);
+        if (!existing.isEmpty() && existing.keySet().containsAll(inferred.keySet())) {
+            return existing;
+        }
         String table = qualified(spec);
-        try (Statement statement = connection.createStatement()) {
+        try (Statement statement = ddl.createStatement()) {
             if (existing.isEmpty()) {
                 statement.execute("create schema if not exists " + ColumnNames.quote(spec.schema()));
                 String columns = inferred.entrySet().stream()
@@ -166,7 +196,7 @@ public class PostgresDestination {
                 statement.execute("create table if not exists " + table + " (" + columns + ", "
                         + ColumnNames.quote(TableSchema.SYNCED_AT) + " timestamptz not null default now(), primary key (" + key + "))");
                 log.info("Created table {} with columns {}", table, inferred);
-                return existingColumns(connection, spec);
+                existing = existingColumns(ddl, spec);
             }
             for (Map.Entry<String, FieldType> column : inferred.entrySet()) {
                 if (!existing.containsKey(column.getKey())) {
@@ -176,7 +206,13 @@ public class PostgresDestination {
                 }
             }
         }
-        return existingColumns(connection, spec);
+        return existingColumns(ddl, spec);
+    }
+
+    /** Errors raised when another session created the same schema, table or column first. */
+    private static boolean isConcurrentDdl(SQLException e) {
+        String state = e.getSQLState();
+        return "23505".equals(state) || "42P06".equals(state) || "42P07".equals(state) || "42701".equals(state);
     }
 
     private static Map<String, FieldType> existingColumns(Connection connection, PostgresDestinationSpec spec) throws SQLException {

@@ -12,9 +12,15 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -161,6 +167,57 @@ class PostgresDestinationIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(result.loaded()).isEqualTo(5);
         assertThat(jdbcTemplate.queryForObject("select count(*) from analytics.customers", Integer.class)).isEqualTo(5);
+    }
+
+    @Test
+    void concurrentPipelinesCanCreateTablesInTheSameNewSchema() throws Exception {
+        int pipelines = 4;
+        for (int round = 0; round < 5; round++) {
+            jdbcTemplate.execute("drop schema if exists analytics cascade");
+            CountDownLatch start = new CountDownLatch(1);
+            ExecutorService executor = Executors.newFixedThreadPool(pipelines);
+            try {
+                List<Future<LoadResult>> results = new ArrayList<>();
+                for (int i = 0; i < pipelines; i++) {
+                    PostgresDestinationSpec spec = new PostgresDestinationSpec("analytics", "table_" + i, List.of("id"), 500);
+                    results.add(executor.submit(() -> {
+                        start.await();
+                        return load(spec, List.of(customer(1L, "a", "1", null)));
+                    }));
+                }
+                start.countDown();
+                for (Future<LoadResult> result : results) {
+                    assertThat(result.get(30, TimeUnit.SECONDS).loaded()).isEqualTo(1);
+                }
+            } finally {
+                executor.shutdownNow();
+            }
+        }
+    }
+
+    @Test
+    void concurrentBatchesCanAddTheSameNewColumn() throws Exception {
+        load(CUSTOMERS, List.of(customer(1L, "a", "1", null)));
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService executor = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<LoadResult>> results = new ArrayList<>();
+            for (long id = 2; id <= 5; id++) {
+                Map<String, Object> record = customer(id, "b", "1", null);
+                record.put("loyalty_tier", "gold");
+                results.add(executor.submit(() -> {
+                    start.await();
+                    return load(CUSTOMERS, List.of(record));
+                }));
+            }
+            start.countDown();
+            for (Future<LoadResult> result : results) {
+                assertThat(result.get(30, TimeUnit.SECONDS).loaded()).isEqualTo(1);
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+        assertThat(columnTypes("customers")).containsEntry("loyalty_tier", "text");
     }
 
     @Test
