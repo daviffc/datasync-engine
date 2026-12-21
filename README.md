@@ -13,6 +13,12 @@ Pipelines are declared in YAML or JSON and managed through a REST API
 (`POST/GET /api/pipelines`). See [docs/pipeline-definition.md](docs/pipeline-definition.md)
 for the full format.
 
+## Sources
+
+Connectors implement a single `Source` interface and stream records in batches. The REST/JSON
+connector supports page, offset and cursor pagination, exponential backoff, `Retry-After` and
+timeouts. See [docs/sources.md](docs/sources.md).
+
 ## Build
 
 Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).

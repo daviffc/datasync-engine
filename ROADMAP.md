@@ -5,7 +5,7 @@ with code, tests and documentation, and only after CI is green.
 
 - [x] 1. Scaffold: Spring Boot 3 + Java 21, Maven Wrapper, CI (`./mvnw -B verify`), Dependabot
 - [x] 2. Pipeline domain: YAML/JSON definitions, Bean Validation, PostgreSQL + Flyway, REST API
-- [ ] 3. Source connector API and REST/JSON source (pagination, retries, 429/Retry-After, timeouts)
+- [x] 3. Source connector API and REST/JSON source (pagination, retries, 429/Retry-After, timeouts)
 - [ ] 4. CSV source (type inference, invalid rows diverted) and PostgreSQL source (JDBC, batched cursor reads)
 - [ ] 5. Declarative transforms: rename, drop, cast, defaults, filters, derived fields
 - [ ] 6. PostgreSQL destination: auto table creation, schema evolution, batched upserts, dead-letter table
