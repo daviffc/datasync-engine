@@ -1,0 +1,9 @@
+order_id,customer,status,total,ordered_at,internal_note
+1001,Fictitious Bakery,paid,149.90,2026-03-01T09:15:00Z,
+1002,Fictitious Hardware Store,paid,89.00,2026-03-01T10:40:00Z,priority
+1003,Fictitious Bookshop,cancelled,35.50,2026-03-02T14:05:00Z,
+1004,Fictitious Pet Shop,pending,220.00,2026-03-03T08:30:00Z,
+1005,Fictitious Florist,paid,64.25,2026-03-03T16:45:00Z,
+1006,Fictitious Gym,paid,not-a-number,2026-03-04T11:00:00Z,
+1007,Fictitious Café,paid,18.75
+1008,Fictitious Print Shop,paid,310.40,2026-03-05T13:20:00Z,

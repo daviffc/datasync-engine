@@ -1,0 +1,26 @@
+# Fictitious products read over JDBC from the demo_shop schema, incrementally by updated_at.
+name: shop-products
+description: Fictitious products from a PostgreSQL table
+source:
+  type: postgres
+  jdbcUrl: jdbc:postgresql://postgres:5432/datasync
+  username: datasync
+  passwordRef: DEMO_SHOP_DB_PASSWORD
+  schema: demo_shop
+  table: products
+  batchSize: 2
+transforms:
+  - type: filter
+    field: active
+    op: eq
+    value: true
+destination:
+  type: postgres
+  schema: analytics
+  table: products
+  primaryKey: [id]
+sync:
+  mode: incremental
+  cursorField: updated_at
+schedule:
+  cron: "0 */2 * * * *"

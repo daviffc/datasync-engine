@@ -1,0 +1,17 @@
+{
+  "scenarioName": "customers-rate-limit",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "rate-limit-served",
+  "request": {
+    "method": "GET",
+    "urlPath": "/customers",
+    "queryParameters": {
+      "cursor": { "equalTo": "page-2" }
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": { "Content-Type": "application/json", "Retry-After": "1" },
+    "jsonBody": { "error": "too many requests (fictitious rate limit)" }
+  }
+}

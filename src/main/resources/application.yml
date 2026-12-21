@@ -26,6 +26,9 @@ management:
       application: datasync-engine
 
 datasync:
+  pipelines:
+    seed-dir: ${DATASYNC_PIPELINES_SEED_DIR:}
+    run-on-seed: ${DATASYNC_PIPELINES_RUN_ON_SEED:false}
   runs:
     max-concurrent: 4
     queue-capacity: 100
