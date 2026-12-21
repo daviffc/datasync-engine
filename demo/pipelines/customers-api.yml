@@ -1,0 +1,38 @@
+# Fictitious customers served by the demo WireMock API (cursor pagination, one 429 on page 2).
+name: customers-api
+description: Fictitious customers from a paginated REST API
+source:
+  type: rest
+  url: http://fake-api:8080/customers
+  recordsPath: /data
+  pagination:
+    type: cursor
+    cursorParam: cursor
+    nextCursorPath: /next_cursor
+  incrementalParam: updated_since
+  retry:
+    maxAttempts: 4
+    initialBackoffMs: 200
+transforms:
+  - type: rename
+    from: fullName
+    to: full_name
+  - type: cast
+    field: updated_at
+    to: timestamp
+  - type: default
+    field: country
+    value: BR
+  - type: derive
+    field: display_name
+    template: "${full_name} <${email}>"
+destination:
+  type: postgres
+  schema: analytics
+  table: customers
+  primaryKey: [id]
+sync:
+  mode: incremental
+  cursorField: updated_at
+schedule:
+  cron: "0 */5 * * * *"

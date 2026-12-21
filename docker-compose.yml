@@ -1,0 +1,48 @@
+# Local demo: the engine, its PostgreSQL (engine state + destination + a fictitious source schema)
+# and a fake paginated API. Credentials below are local demo values, not secrets.
+name: datasync-engine
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: datasync
+      POSTGRES_USER: datasync
+      POSTGRES_PASSWORD: datasync
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./demo/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datasync -d datasync"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  fake-api:
+    image: wiremock/wiremock:3.13.1
+    command: ["--port", "8080", "--disable-banner"]
+    volumes:
+      - ./demo/fake-api:/home/wiremock:ro
+    ports:
+      - "8081:8080"
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fake-api:
+        condition: service_started
+    environment:
+      DATASYNC_DB_URL: jdbc:postgresql://postgres:5432/datasync
+      DATASYNC_DB_USER: datasync
+      DATASYNC_DB_PASSWORD: datasync
+      DEMO_SHOP_DB_PASSWORD: datasync
+      DATASYNC_PIPELINES_SEED_DIR: /app/pipelines
+      DATASYNC_PIPELINES_RUN_ON_SEED: "true"
+    volumes:
+      - ./demo/pipelines:/app/pipelines:ro
+      - ./demo/data:/app/data:ro
+    ports:
+      - "8080:8080"

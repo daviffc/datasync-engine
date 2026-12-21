@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/customers",
+    "queryParameters": {
+      "cursor": { "absent": true }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "data": [
+        { "id": 1, "fullName": "Ana Fictícia", "email": "ana@example.com", "country": "BR", "updated_at": "2026-03-01T10:00:00Z" },
+        { "id": 2, "fullName": "Bruno Fictício", "email": "bruno@example.com", "country": "PT", "updated_at": "2026-03-01T11:30:00Z" },
+        { "id": 3, "fullName": "Carla Fictícia", "email": "carla@example.com", "country": null, "updated_at": "2026-03-02T09:00:00Z" }
+      ],
+      "next_cursor": "page-2"
+    }
+  }
+}

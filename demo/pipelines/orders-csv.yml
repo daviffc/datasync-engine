@@ -1,0 +1,23 @@
+# Fictitious orders from a CSV file; two rows are invalid on purpose and go to the dead-letter table.
+name: orders-csv
+description: Fictitious orders exported as CSV
+source:
+  type: csv
+  path: /app/data/orders.csv
+  inferenceSampleSize: 5
+transforms:
+  - type: filter
+    field: status
+    op: ne
+    value: cancelled
+  - type: drop
+    fields: [internal_note]
+destination:
+  type: postgres
+  schema: analytics
+  table: orders
+  primaryKey: [order_id]
+sync:
+  mode: full
+schedule:
+  cron: "0 0 * * * *"

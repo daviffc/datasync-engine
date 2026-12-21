@@ -7,6 +7,27 @@ Pipelines read from a source (REST API, CSV, PostgreSQL), apply declarative tran
 load into PostgreSQL with idempotent upserts, keeping a watermark so each run only moves
 what changed.
 
+## Quickstart
+
+Requirements: Docker with Compose.
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL, a fake paginated API (WireMock) and the engine. At startup the engine seeds
+three example pipelines from [`demo/pipelines`](demo/pipelines) and runs each one once. All demo
+data is fictitious. Then:
+
+```bash
+curl -s localhost:8080/api/pipelines/customers-api/runs?limit=1
+curl -s -X POST localhost:8080/api/pipelines/shop-products/runs
+curl -s localhost:8080/api/pipelines/orders-csv/dead-letters
+```
+
+`./demo/smoke-test.sh` waits for the seeded runs and prints their results, the loaded rows and
+the metrics. CI runs it against the same compose stack.
+
 ## Pipelines
 
 Pipelines are declared in YAML or JSON and managed through a REST API

@@ -1,0 +1,22 @@
+{
+  "scenarioName": "customers-rate-limit",
+  "requiredScenarioState": "rate-limit-served",
+  "request": {
+    "method": "GET",
+    "urlPath": "/customers",
+    "queryParameters": {
+      "cursor": { "equalTo": "page-2" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "data": [
+        { "id": 4, "fullName": "Diego Fictício", "email": "diego@example.com", "country": "BR", "updated_at": "2026-03-02T15:45:00Z" },
+        { "id": 5, "fullName": "Elisa Fictícia", "email": "elisa@example.com", "country": "BR", "updated_at": null }
+      ],
+      "next_cursor": null
+    }
+  }
+}
