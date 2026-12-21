@@ -23,6 +23,12 @@ Connectors implement a single `Source` interface and stream records in batches:
 
 See [docs/sources.md](docs/sources.md).
 
+## Transforms
+
+Rename, drop, cast, default values, filters and template-derived fields, declared in the pipeline
+and applied in order. Records a rule cannot process are rejected with a reason instead of failing
+the run. See [docs/transforms.md](docs/transforms.md).
+
 ## Build
 
 Requirements: JDK 21 and Docker (integration tests start PostgreSQL with Testcontainers).

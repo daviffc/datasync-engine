@@ -7,7 +7,7 @@ with code, tests and documentation, and only after CI is green.
 - [x] 2. Pipeline domain: YAML/JSON definitions, Bean Validation, PostgreSQL + Flyway, REST API
 - [x] 3. Source connector API and REST/JSON source (pagination, retries, 429/Retry-After, timeouts)
 - [x] 4. CSV source (type inference, invalid rows diverted) and PostgreSQL source (JDBC, batched cursor reads)
-- [ ] 5. Declarative transforms: rename, drop, cast, defaults, filters, derived fields
+- [x] 5. Declarative transforms: rename, drop, cast, defaults, filters, derived fields
 - [ ] 6. PostgreSQL destination: auto table creation, schema evolution, batched upserts, dead-letter table
 - [ ] 7. Incremental sync: watermark committed with the data, resume after failure, idempotency
 - [ ] 8. Runs and scheduling: run history, manual and cron triggers, single active run, metrics

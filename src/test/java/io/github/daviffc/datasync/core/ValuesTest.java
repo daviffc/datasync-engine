@@ -84,4 +84,17 @@ class ValuesTest {
         assertThatThrownBy(() -> Values.convert("{broken", FieldType.JSON)).isInstanceOf(ValueConversionException.class);
         assertThatThrownBy(() -> Values.convert(Double.NaN, FieldType.DECIMAL)).isInstanceOf(ValueConversionException.class);
     }
+
+    @Test
+    void comparesByMeaning() {
+        assertThat(Values.compare(10L, new BigDecimal("9.99"))).isPositive();
+        assertThat(Values.compare("10", "9")).isPositive();
+        assertThat(Values.compare("b", "a")).isPositive();
+        assertThat(Values.compare("2026-03-01T10:00:00Z", "2026-03-01T08:00:00-03:00")).isNegative();
+        assertThat(Values.compare(OffsetDateTime.of(2026, 3, 1, 0, 0, 0, 0, ZoneOffset.UTC), "2026-03-01")).isZero();
+        assertThat(Values.compare(LocalDate.of(2026, 3, 2), "2026-03-01")).isPositive();
+        assertThat(Values.compare(true, "false")).isPositive();
+        assertThatThrownBy(() -> Values.compare(OffsetDateTime.now(ZoneOffset.UTC), 5L))
+                .isInstanceOf(ValueConversionException.class);
+    }
 }
